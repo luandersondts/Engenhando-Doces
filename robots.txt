@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Após publicar, troque pelo domínio real:
+# Sitemap: https://www.seudominio.com.br/sitemap.xml

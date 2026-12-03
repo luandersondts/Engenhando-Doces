@@ -34,7 +34,7 @@ export function computeTotals(subtotal, payment) {
 const labelOf = (list, id) => list.find((x) => x.id === id)?.label || id;
 
 const DIVIDER = '━━━━━━━━━━━━━━━';
-const BULLET = '▫️';
+const BULLET = '•';
 
 /** Junta uma lista em português: "A", "A e B", "A, B e C". */
 const joinPt = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} e ${list.at(-1)}`);
@@ -96,8 +96,15 @@ export function buildMessage(state, customer) {
   return lines.join('\n');
 }
 
+/**
+ * Link que abre o WhatsApp com a mensagem pronta.
+ * Usa api.whatsapp.com direto: o atalho wa.me passa por um redirecionamento
+ * que corrompe emojis (aparecem como "�") no WhatsApp Web e Desktop.
+ */
 export function whatsappUrl(message) {
-  const text = encodeURIComponent(message);
+  const params = new URLSearchParams();
   const phone = STORE.whatsapp.replace(/\D/g, '');
-  return phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+  if (phone) params.set('phone', phone);
+  params.set('text', message);
+  return `https://api.whatsapp.com/send?${params.toString().replace(/\+/g, '%20')}`;
 }

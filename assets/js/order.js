@@ -99,7 +99,7 @@ export function buildMessage(state, customer) {
 /**
  * Link que abre o WhatsApp com a mensagem pronta.
  * Usa api.whatsapp.com direto: o atalho wa.me passa por um redirecionamento
- * que corrompe emojis (aparecem como "�") no WhatsApp Web e Desktop.
+ * que corrompe emojis (viram pontos de interrogação) no WhatsApp Web e Desktop.
  */
 export function whatsappUrl(message) {
   const params = new URLSearchParams();

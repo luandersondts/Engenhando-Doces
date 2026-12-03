@@ -33,35 +33,66 @@ export function computeTotals(subtotal, payment) {
 
 const labelOf = (list, id) => list.find((x) => x.id === id)?.label || id;
 
+const DIVIDER = '━━━━━━━━━━━━━━━';
+const BULLET = '▫️';
+
+/** Junta uma lista em português: "A", "A e B", "A, B e C". */
+const joinPt = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} e ${list.at(-1)}`);
+
+/** Título do item na mensagem: produto e, quando há opções de tamanho, o tamanho. */
+function itemTitle(product, options) {
+  const name = displayName(product).replace(' – ', ' · ');
+  return options.size && product.sizes?.length > 1 ? `${name} · Tamanho ${options.size}` : name;
+}
+
+/** Linhas de opções do item, cada uma começando no início da linha. */
+function itemDetails(product, options) {
+  const details = [];
+  if (options.massa) details.push(`Massa: ${options.massa}`);
+  if (options.fillings?.length) {
+    const label = product.fillings?.label || 'Recheio';
+    details.push(`${options.fillings.length > 1 ? `${label}s` : label}: ${joinPt(options.fillings)}`);
+  }
+  if (options.docinho) details.push(`Docinhos: ${options.docinho}`);
+  if (options.flavor) details.push(`Sabor: ${options.flavor}`);
+  if (options.notes) details.push(`Obs.: ${options.notes}`);
+  return details.map((d) => `${BULLET} ${d}`);
+}
+
+function itemTotalLine(item) {
+  const total = `*${brl(item.unitPrice * item.qty)}*`;
+  return item.qty === 1 ? `1 un. → ${total}` : `${item.qty} un. × ${brl(item.unitPrice)} → ${total}`;
+}
+
 /** Monta o texto do pedido enviado pelo WhatsApp. */
 export function buildMessage(state, customer) {
   const totals = computeTotals(state.subtotal, customer.payment);
-  const lines = [];
-  lines.push(`*Novo pedido – ${STORE.name}*`);
-  lines.push('');
-  lines.push(`*Cliente:* ${customer.name}`);
-  lines.push(`*Retirada:* ${formatDateBR(customer.date)}${customer.time ? ` às ${customer.time}` : ''}`);
-  lines.push(`*Forma de retirada:* ${labelOf(PICKUP_METHODS, customer.pickup)}`);
-  lines.push(`*Pagamento:* ${labelOf(PAYMENT_METHODS, customer.payment)}`);
-  lines.push('');
-  lines.push('*Itens*');
+  const when = `${formatDateBR(customer.date)}${customer.time ? ` às ${customer.time}` : ''}`;
+  const lines = [
+    `🧁 *NOVO PEDIDO · ${STORE.name.toUpperCase()}*`,
+    '',
+    `👤 *Cliente:* ${customer.name}`,
+    `📅 *Retirada:* ${when}`,
+    `📍 *Como retirar:* ${labelOf(PICKUP_METHODS, customer.pickup)}`,
+    `💳 *Pagamento:* ${labelOf(PAYMENT_METHODS, customer.payment)}`,
+    '',
+    DIVIDER,
+    '🛍️ *ITENS DO PEDIDO*',
+  ];
+
   state.items.forEach((item, i) => {
-    const p = item.product;
-    lines.push(`${i + 1}. ${item.qty}× ${displayName(p)} — ${brl(item.unitPrice * item.qty)}`);
-    describeOptions(p, item.options).forEach((d) => lines.push(`   • ${d}`));
-    if (item.qty > 1) lines.push(`   • ${brl(item.unitPrice)} cada`);
+    lines.push('', `*${i + 1}. ${itemTitle(item.product, item.options)}*`);
+    lines.push(...itemDetails(item.product, item.options));
+    lines.push(itemTotalLine(item));
   });
-  lines.push('');
-  lines.push(`Subtotal: ${brl(totals.subtotal)}`);
-  if (totals.fee) lines.push(`Acréscimo cartão (5,25%): ${brl(totals.fee)}`);
-  lines.push(`*Total: ${brl(totals.total)}*`);
-  lines.push(`Sinal para agendar (50%): ${brl(totals.deposit)}`);
-  if (customer.notes) {
-    lines.push('');
-    lines.push(`*Observações:* ${customer.notes}`);
-  }
-  lines.push('');
-  lines.push('Li e concordo com as políticas de encomenda, retirada e cancelamento.');
+
+  lines.push(DIVIDER, '', `💰 *TOTAL: ${brl(totals.total)}*`);
+  if (totals.fee) lines.push(`_Inclui acréscimo do cartão (5,25%): ${brl(totals.fee)}_`);
+  lines.push(`_Sinal para agendar (50%): ${brl(totals.deposit)}_`);
+
+  if (customer.notes) lines.push('', '📝 *Observações:*', customer.notes);
+
+  lines.push('', '✅ Li e concordo com as políticas de encomenda, retirada e cancelamento.');
   return lines.join('\n');
 }
 

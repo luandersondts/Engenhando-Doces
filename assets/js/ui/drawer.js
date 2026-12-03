@@ -116,7 +116,7 @@ function renderCart(state) {
 
   footEl.innerHTML = `
     <div class="totals">
-      <div><span>Subtotal (${state.count} ${state.count === 1 ? 'item' : 'itens'})</span><strong>${brl(state.subtotal)}</strong></div>
+      <div><span>Total (${state.count} ${state.count === 1 ? 'item' : 'itens'})</span><strong>${brl(state.subtotal)}</strong></div>
       <p class="totals-note">Sinal de 50% para agendar: <strong>${brl(state.subtotal * STORE.depositRate)}</strong></p>
     </div>
     <button type="button" class="btn btn-primary btn-block" data-go-checkout>
@@ -193,8 +193,8 @@ function renderCheckoutFoot(state, payment) {
   const t = computeTotals(state.subtotal, payment);
   footEl.innerHTML = `
     <div class="totals">
-      <div><span>Subtotal</span><span>${brl(t.subtotal)}</span></div>
-      ${t.fee ? `<div><span>Acréscimo cartão (5,25%)</span><span>${brl(t.fee)}</span></div>` : ''}
+      ${t.fee ? `<div><span>Subtotal</span><span>${brl(t.subtotal)}</span></div>
+      <div><span>Acréscimo cartão (5,25%)</span><span>${brl(t.fee)}</span></div>` : ''}
       <div class="totals-grand"><span>Total</span><strong>${brl(t.total)}</strong></div>
       <p class="totals-note">Sinal de 50% para agendar: <strong>${brl(t.deposit)}</strong></p>
     </div>

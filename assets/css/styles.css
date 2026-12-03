@@ -564,7 +564,8 @@ dialog::backdrop { background: rgb(59 40 29 / .5); backdrop-filter: blur(3px); }
 
 .totals { width: 100%; display: grid; gap: 4px; font-size: .95rem; }
 .totals > div { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
-.totals-grand { font-size: 1.15rem; color: var(--brown-dark); padding-top: 4px; border-top: 1px dashed var(--line); margin-top: 4px; }
+.totals-grand { font-size: 1.15rem; color: var(--brown-dark); }
+.totals-grand:not(:first-child) { padding-top: 4px; border-top: 1px dashed var(--line); margin-top: 4px; }
 .totals-note { margin: 0; font-size: .84rem; color: var(--muted); }
 
 /* Formulários */

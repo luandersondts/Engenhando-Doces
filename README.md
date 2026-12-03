@@ -6,7 +6,7 @@ envio do pedido pelo WhatsApp.
 
 ## Antes de publicar
 
-1. **Número do WhatsApp:** está configurado com o número de teste `(71) 99341-8736`.
+1. **Número do WhatsApp:** está configurado com o número `(71) 99385-7770`.
    Para trocar, edite `whatsapp` e `whatsappDisplay` em `assets/js/config.js` e o
    número que aparece em `index.html` (seção Contato, rodapé e JSON-LD).
 2. **Domínio:** troque `https://www.seudominio.com.br` em `sitemap.xml` e `robots.txt`.

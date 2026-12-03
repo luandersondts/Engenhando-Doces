@@ -11,8 +11,8 @@ export const STORE = {
    * Se ficar vazio, o WhatsApp abre com a mensagem pronta e o cliente
    * escolhe o contato manualmente.
    */
-  whatsapp: '5571993418736',
-  whatsappDisplay: '(71) 99341-8736',
+  whatsapp: '5571993857770',
+  whatsappDisplay: '(71) 99385-7770',
 
   instagram: 'https://www.instagram.com/engenhandodoces/',
   tiktok: 'https://www.tiktok.com/@engenhandodoces',

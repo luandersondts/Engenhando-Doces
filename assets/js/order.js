@@ -34,7 +34,7 @@ export function computeTotals(subtotal, payment) {
 const labelOf = (list, id) => list.find((x) => x.id === id)?.label || id;
 
 const DIVIDER = '━━━━━━━━━━━━━━━';
-const BULLET = '•';
+const BULLET = '-';
 
 /** Junta uma lista em português: "A", "A e B", "A, B e C". */
 const joinPt = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} e ${list.at(-1)}`);
@@ -69,15 +69,15 @@ export function buildMessage(state, customer) {
   const totals = computeTotals(state.subtotal, customer.payment);
   const when = `${formatDateBR(customer.date)}${customer.time ? ` às ${customer.time}` : ''}`;
   const lines = [
-    `🧁 *NOVO PEDIDO · ${STORE.name.toUpperCase()}*`,
+    `*NOVO PEDIDO · ${STORE.name.toUpperCase()}*`,
     '',
-    `👤 *Cliente:* ${customer.name}`,
-    `📅 *Retirada:* ${when}`,
-    `📍 *Como retirar:* ${labelOf(PICKUP_METHODS, customer.pickup)}`,
-    `💳 *Pagamento:* ${labelOf(PAYMENT_METHODS, customer.payment)}`,
+    `*Cliente:* ${customer.name}`,
+    `*Retirada:* ${when}`,
+    `*Como retirar:* ${labelOf(PICKUP_METHODS, customer.pickup)}`,
+    `*Pagamento:* ${labelOf(PAYMENT_METHODS, customer.payment)}`,
     '',
     DIVIDER,
-    '🛍️ *ITENS DO PEDIDO*',
+    '*ITENS DO PEDIDO*',
   ];
 
   state.items.forEach((item, i) => {
@@ -86,13 +86,13 @@ export function buildMessage(state, customer) {
     lines.push(itemTotalLine(item));
   });
 
-  lines.push(DIVIDER, '', `💰 *TOTAL: ${brl(totals.total)}*`);
+  lines.push(DIVIDER, '', `*TOTAL: ${brl(totals.total)}*`);
   if (totals.fee) lines.push(`_Inclui acréscimo do cartão (5,25%): ${brl(totals.fee)}_`);
   lines.push(`_Sinal para agendar (50%): ${brl(totals.deposit)}_`);
 
-  if (customer.notes) lines.push('', '📝 *Observações:*', customer.notes);
+  if (customer.notes) lines.push('', '*Observações:*', customer.notes);
 
-  lines.push('', '✅ Li e concordo com as políticas de encomenda, retirada e cancelamento.');
+  lines.push('', 'Li e concordo com as políticas de encomenda, retirada e cancelamento.');
   return lines.join('\n');
 }
 

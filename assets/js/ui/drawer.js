@@ -147,10 +147,11 @@ function renderCheckout(state) {
           <p class="field-error" id="err-date"></p>
         </div>
         <div class="field" data-field="time">
-          <label for="co-time">Horário <small>(opcional)</small></label>
-          <select id="co-time" name="time" disabled>
+          <label for="co-time">Horário de retirada</label>
+          <select id="co-time" name="time" required disabled>
             <option value="">Escolha a data primeiro</option>
           </select>
+          <p class="field-error" id="err-time"></p>
         </div>
       </div>
       <p class="field-hint hours-hint">Funcionamento e retirada: ${escapeHtml(hoursSummary())}. Fechado aos domingos.</p>
@@ -235,10 +236,10 @@ function fillTimeSlots(form) {
   }
   const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
   const slots = [];
-  for (let m = toMin(day.open); m <= toMin(day.close); m += 30) {
+  for (let m = toMin(day.open); m < toMin(day.close); m += 30) {
     slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
   }
-  select.innerHTML = `<option value="">Qualquer horário</option>${slots
+  select.innerHTML = `<option value="">Selecione o horário</option>${slots
     .map((t) => `<option value="${t}" ${t === previous ? 'selected' : ''}>${t}</option>`).join('')}`;
   select.disabled = false;
 }
@@ -255,11 +256,17 @@ function validateCheckout(form) {
   if (!date) errors.date = 'Escolha a data de retirada.';
   else if (date < minDate) errors.date = 'As encomendas precisam de 2 dias de antecedência.';
   else if (!hoursFor(date)) errors.date = 'Não abrimos aos domingos. Escolha outra data.';
+  if (!form.time.value) {
+    errors.time = date && !errors.date ? 'Escolha o horário de retirada.' : 'Escolha a data e depois o horário.';
+  } else if (date && hoursFor(date)) {
+    const day = hoursFor(date);
+    if (form.time.value < day.open || form.time.value >= day.close) errors.time = 'Escolha um horário dentro do funcionamento.';
+  }
   if (!form.terms.checked) errors.terms = 'É preciso concordar com as políticas.';
 
   $$('[data-field]', form).forEach((f) => {
     const key = f.dataset.field;
-    const input = f.querySelector('input');
+    const input = f.querySelector('input, select');
     const errEl = $(`#err-${key}`, form);
     const msg = errors[key] || '';
     f.classList.toggle('has-error', Boolean(msg));
@@ -280,7 +287,7 @@ function onSubmit(e) {
   if (!form) return;
   const errors = validateCheckout(form);
   if (Object.keys(errors).length) {
-    const first = form.querySelector('.has-error input');
+    const first = form.querySelector('.has-error input, .has-error select');
     first?.focus();
     first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     toast('Confira os campos destacados.', { type: 'error' });

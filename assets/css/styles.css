@@ -570,7 +570,7 @@ dialog::backdrop { background: rgb(59 40 29 / .5); backdrop-filter: blur(3px); }
 
 /* Formulários */
 .checkout-intro { color: var(--muted); font-size: .92rem; margin: 8px 0 18px; }
-.field { display: grid; gap: 6px; margin: 0 0 16px; border: 0; padding: 0; min-width: 0; }
+.field { display: grid; align-content: start; gap: 6px; margin: 0 0 16px; border: 0; padding: 0; min-width: 0; }
 .field > label, .field > legend, .field > span { font-weight: 500; font-size: .92rem; color: var(--brown-dark); padding: 0; }
 .field small { font-weight: 400; color: var(--muted); }
 .field input:not([type="radio"]):not([type="checkbox"]), .field textarea, .field select {

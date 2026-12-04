@@ -57,3 +57,25 @@ export const PICKUP_METHODS = [
 export const fullAddress = (a = STORE.address) => `${a.street} - ${a.district}, ${a.city} - ${a.state}, ${a.zip}`;
 
 export const mapsUrl = () => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress())}`;
+
+/**
+ * Horário de funcionamento e retirada. Dias: 0 = domingo … 6 = sábado.
+ * Dias que não aparecem aqui ficam fechados.
+ */
+export const OPENING_HOURS = [
+  { days: [1, 2, 3, 4, 5], label: 'Segunda a sexta', short: 'Seg a sex', open: '08:00', close: '17:00' },
+  { days: [6], label: 'Sábado', short: 'Sáb', open: '08:00', close: '14:00' },
+];
+
+/** Horário do dia de uma data AAAA-MM-DD, ou null se estiver fechado. */
+export function hoursFor(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const weekday = new Date(y, m - 1, d).getDay();
+  return OPENING_HOURS.find((h) => h.days.includes(weekday)) || null;
+}
+
+const hourLabel = (hhmm) => `${Number(hhmm.slice(0, 2))}h${hhmm.slice(3) === '00' ? '' : hhmm.slice(3)}`;
+
+/** "Seg a sex 8h às 17h · Sáb 8h às 14h" */
+export const hoursSummary = () => OPENING_HOURS
+  .map((h) => `${h.short} ${hourLabel(h.open)} às ${hourLabel(h.close)}`).join(' · ');

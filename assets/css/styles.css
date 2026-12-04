@@ -740,4 +740,13 @@ dialog::backdrop { background: rgb(59 40 29 / .5); backdrop-filter: blur(3px); }
   border: 1px solid rgb(255 255 255 / .25); color: #fff !important; transition: background-color .2s;
 }
 .social-icon:hover { background: rgb(255 255 255 / .12); }
-@media (min-width: 760px) { .contact-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 760px) { .contact-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .contact-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Horário de funcionamento */
+.hours { margin: 0 0 4px; display: grid; gap: 6px; width: 100%; }
+.hours div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+.hours div:last-child { border-bottom: 0; }
+.hours dt { color: var(--muted); }
+.hours dd { margin: 0; font-weight: 600; color: var(--brown-dark); font-variant-numeric: tabular-nums; }
+.hours-hint { margin: -6px 0 16px; }

@@ -1,4 +1,4 @@
-import { STORE, PAYMENT_METHODS, PICKUP_METHODS, fullAddress, mapsUrl } from '../config.js';
+import { STORE, PAYMENT_METHODS, PICKUP_METHODS, fullAddress, mapsUrl, hoursFor, hoursSummary } from '../config.js';
 import { getState, subscribe, setQty, removeItem, clearCart } from '../cart.js';
 import { describeOptions, displayName, computeTotals, buildMessage, whatsappUrl } from '../order.js';
 import { brl, escapeHtml, $, $$, isoDate, addDays, storage } from '../utils.js';
@@ -148,9 +148,12 @@ function renderCheckout(state) {
         </div>
         <div class="field" data-field="time">
           <label for="co-time">Horário <small>(opcional)</small></label>
-          <input id="co-time" name="time" type="time" step="900">
+          <select id="co-time" name="time" disabled>
+            <option value="">Escolha a data primeiro</option>
+          </select>
         </div>
       </div>
+      <p class="field-hint hours-hint">Funcionamento e retirada: ${escapeHtml(hoursSummary())}. Fechado aos domingos.</p>
 
       <fieldset class="field" data-field="pickup">
         <legend>Forma de retirada</legend>
@@ -220,6 +223,26 @@ function renderSent() {
     <button type="button" class="link-btn" data-keep>Voltar e manter a sacola</button>`;
 }
 
+/** Preenche o campo de horário com os horários de retirada do dia escolhido. */
+function fillTimeSlots(form) {
+  const select = form.time;
+  const previous = select.value;
+  const day = form.date.value ? hoursFor(form.date.value) : null;
+  if (!day) {
+    select.innerHTML = `<option value="">${form.date.value ? 'Fechado neste dia' : 'Escolha a data primeiro'}</option>`;
+    select.disabled = true;
+    return;
+  }
+  const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  const slots = [];
+  for (let m = toMin(day.open); m <= toMin(day.close); m += 30) {
+    slots.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  }
+  select.innerHTML = `<option value="">Qualquer horário</option>${slots
+    .map((t) => `<option value="${t}" ${t === previous ? 'selected' : ''}>${t}</option>`).join('')}`;
+  select.disabled = false;
+}
+
 /* ---------- Validação ---------- */
 
 function validateCheckout(form) {
@@ -231,6 +254,7 @@ function validateCheckout(form) {
   if (name.length < 3 || !/[a-zA-ZÀ-ÿ]/.test(name)) errors.name = 'Informe seu nome.';
   if (!date) errors.date = 'Escolha a data de retirada.';
   else if (date < minDate) errors.date = 'As encomendas precisam de 2 dias de antecedência.';
+  else if (!hoursFor(date)) errors.date = 'Não abrimos aos domingos. Escolha outra data.';
   if (!form.terms.checked) errors.terms = 'É preciso concordar com as políticas.';
 
   $$('[data-field]', form).forEach((f) => {
@@ -347,6 +371,10 @@ function onBodyChange(e) {
     return;
   }
   if (input.name === 'payment') renderCheckoutFoot(getState(), input.value);
+  if (input.name === 'date') {
+    fillTimeSlots(input.form);
+    if (input.value && !hoursFor(input.value)) validateCheckout(input.form);
+  }
   const field = input.closest('.has-error');
   if (field && view === 'checkout') validateCheckout($('#checkout-form', bodyEl));
 }
